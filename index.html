@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frei — Finn riktig pakke</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:        #424874;
+      --blue-hover:  #525a8e;
+      --teal:        #5f958f;
+      --azure:       #d6e5e3;
+      --periwinkle:  #dcd6f7;
+      --purple:      #a6b1e1;
+      --white:       #ffffff;
+      --off-white:   #f7f7fb;
+      --text:        #1c1c2e;
+      --text-muted:  #6b6b8a;
+      --border:      #e2e2ef;
+      --shadow-sm:   0 1px 6px rgba(66,72,116,.07);
+      --shadow:      0 3px 18px rgba(66,72,116,.12);
+      --shadow-lg:   0 6px 32px rgba(66,72,116,.18);
+      --r:           14px;
+      --r-pill:      50px;
+    }
+
+    html, body {
+      font-family: 'Spline Sans', system-ui, -apple-system, sans-serif;
+      background: var(--off-white);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #widget {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    /* ─── SCREENS ─────────────────────────────────────────── */
+    .screen { display: none; }
+    .screen.active {
+      display: block;
+      animation: fadeUp .35s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── WIDGET HEADER ───────────────────────────────────── */
+    .widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+    }
+    .frei-wordmark {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: -.4px;
+    }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-bar {
+      width: 100px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 2px;
+      transition: width .45s ease;
+    }
+    .progress-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: .3px;
+    }
+
+    /* ─── INTRO ───────────────────────────────────────────── */
+    .intro-wrap {
+      text-align: center;
+      padding: 32px 16px 48px;
+    }
+    .intro-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--teal);
+      background: var(--azure);
+      padding: 5px 14px;
+      border-radius: var(--r-pill);
+      margin-bottom: 20px;
+    }
+    .intro-wrap h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 700;
+      color: var(--blue);
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .intro-wrap h1 span { color: var(--teal); }
+    .intro-wrap p {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto 36px;
+      line-height: 1.65;
+    }
+    .intro-steps {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+    .intro-step {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      padding: 6px 14px;
+    }
+    .intro-step span { font-weight: 600; color: var(--blue); }
+
+    /* ─── STEP HEADING ────────────────────────────────────── */
+    .step-heading { margin-bottom: 24px; }
+    .step-heading h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .step-heading p {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ─── OPTION CARDS (status step) ─────────────────────── */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    @media (min-width: 540px) {
+      .options-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .option-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--r);
+      padding: 22px 18px;
+      cursor: pointer;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      text-align: center;
+      user-select: none;
+    }
+    .option-card:hover { border-color: var(--purple); box-shadow: var(--shadow); }
+    .option-card.selected { border-color: var(--blue); background: var(--periwinkle); }
+    .option-icon { font-size: 30px; margin-bottom: 12px; display: block; }
+    .option-card h3 { font-size: 15px; font-weight: 700; color: var(--blue); margin-bottom: 6px; }
+    .option-card p  { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+    /* ─── SIZE STEP ───────────────────────────────────────── */
+    .size-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    @media (min-width: 560px) {
+      .size-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .size-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .size-field select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--r-pill);
+      padding: 10px 36px 10px 16px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b8a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+    .size-field select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    .size-field select.filled { border-color: var(--blue); }
+    .size-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* ─── CHALLENGE GRID ──────────────────────────────────── */
+    .challenges-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    @media (min-width: 540px) {
+      .challenges-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .challenge-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px 14px;
+      cursor: pointer;
+      transition: border-color .2s, box-shadow .2s, background .2s, opacity .2s;
+      position: relative;
+      user-select: none;
+    }
+    .challenge-card:hover { border-color: var(--purple); box-shadow: var(--shadow); }
+    .challenge-card.selected { border-color: var(--blue); background: var(--periwinkle); }
+    .challenge-card.disabled { opacity: .38; pointer-events: none; }
+    .ch-check {
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transform: scale(.6);
+      transition: opacity .15s, transform .15s;
+    }
+    .ch-check::after {
+      content: '';
+      width: 5px; height: 9px;
+      border-right: 2px solid white;
+      border-bottom: 2px solid white;
+      transform: rotate(45deg) translateY(-1px);
+    }
+    .challenge-card.selected .ch-check { opacity: 1; transform: scale(1); }
+    .ch-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+    .challenge-card h3 { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 4px; line-height: 1.3; }
+    .challenge-card p  { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+    .challenges-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+    .challenges-hint strong { color: var(--blue); }
+    #challenge-counter { font-weight: 700; color: var(--blue); }
+
+    /* ─── BUTTONS ─────────────────────────────────────────── */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--blue); color: white;
+      font-family: inherit; font-size: 15px; font-weight: 600;
+      padding: 13px 28px; border: none; border-radius: var(--r-pill);
+      cursor: pointer;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      text-decoration: none; letter-spacing: -.1px;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-primary:disabled { opacity: .35; cursor: not-allowed; transform: none !important; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; color: var(--text-muted);
+      font-family: inherit; font-size: 14px; font-weight: 600;
+      padding: 12px 20px; border: 2px solid var(--border); border-radius: var(--r-pill);
+      cursor: pointer; transition: border-color .2s, color .2s;
+    }
+    .btn-ghost:hover { border-color: var(--purple); color: var(--blue); }
+    .btn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* ─── RESULTS ─────────────────────────────────────────── */
+    .results-header { margin-bottom: 28px; }
+    .results-header h2 { font-size: 26px; font-weight: 700; color: var(--blue); margin-bottom: 8px; }
+    .results-header p  { font-size: 15px; color: var(--text-muted); line-height: 1.5; }
+    .results-section-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-muted); margin-top: 28px; margin-bottom: 12px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .pkg-grid { display: grid; gap: 12px; }
+
+    /* ─── PACKAGE CARD ────────────────────────────────────── */
+    .pkg-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s, transform .15s;
+    }
+    .pkg-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+    .pkg-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .pkg-name { font-size: 17px; font-weight: 700; color: var(--blue); line-height: 1.25; }
+    .pkg-badges { display: flex; flex-wrap: wrap; gap: 5px; flex-shrink: 0; }
+    .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+    .badge-diagnose      { background: #ede9ff; color: #6b4ead; }
+    .badge-oppsett       { background: #fff3e8; color: #b05c00; }
+    .badge-implementering{ background: #ffeaea; color: #bf3535; }
+    .badge-saas          { background: #e8f0ff; color: #2756c5; }
+    .badge-partnerskap   { background: #e4f5ee; color: #1a7a58; }
+    .badge-kurs          { background: #fde8f7; color: #a0287c; }
+    .pkg-problem { font-size: 13px; color: var(--text-muted); line-height: 1.55; margin-bottom: 12px; font-style: italic; }
+    .pkg-utfall-wrap { display: flex; gap: 10px; margin-bottom: 16px; }
+    .pkg-utfall-bar  { flex-shrink: 0; width: 3px; background: var(--teal); border-radius: 2px; }
+    .pkg-utfall      { font-size: 14px; color: var(--text); line-height: 1.55; }
+    .pkg-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .pkg-pris { font-size: 14px; font-weight: 700; color: var(--blue); }
+
+    /* ─── CONTACT FORM BLOCK ──────────────────────────────── */
+    .contact-block {
+      margin-top: 40px;
+      background: linear-gradient(135deg, var(--blue) 0%, #5a6094 100%);
+      border-radius: var(--r);
+      padding: 32px 28px;
+      color: white;
+    }
+    .contact-block h3 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .contact-block > p { font-size: 15px; opacity: .78; margin-bottom: 24px; line-height: 1.5; }
+
+    .contact-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 500px) {
+      .contact-form-grid { grid-template-columns: 1fr; }
+    }
+    .contact-form-grid .full { grid-column: 1 / -1; }
+
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field label { font-size: 12px; font-weight: 600; opacity: .8; letter-spacing: .3px; }
+    .form-field input,
+    .form-field textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: rgba(255,255,255,.95);
+      border: 2px solid transparent;
+      border-radius: var(--r-pill);
+      padding: 11px 16px;
+      transition: border-color .2s, background .2s;
+      width: 100%;
+    }
+    .form-field textarea {
+      border-radius: 12px;
+      resize: vertical;
+      min-height: 80px;
+    }
+    .form-field input:focus,
+    .form-field textarea:focus {
+      outline: none;
+      border-color: var(--purple);
+      background: white;
+    }
+    .form-field input.error,
+    .form-field textarea.error {
+      border-color: #f87171;
+      background: #fff5f5;
+    }
+
+    .form-submit-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-submit {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: white; color: var(--blue);
+      font-family: inherit; font-size: 15px; font-weight: 700;
+      padding: 13px 28px; border: none; border-radius: var(--r-pill);
+      cursor: pointer; transition: background .2s, transform .15s;
+      white-space: nowrap;
+    }
+    .btn-submit:hover:not(:disabled) { background: var(--periwinkle); transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .form-disclaimer { font-size: 12px; opacity: .65; line-height: 1.5; }
+
+    /* ─── SUCCESS STATE ───────────────────────────────────── */
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 24px 0 8px;
+    }
+    .form-success .success-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+    .form-success h4 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .form-success p  { font-size: 15px; opacity: .8; line-height: 1.5; }
+
+    /* ─── START OVER ──────────────────────────────────────── */
+    .start-over {
+      text-align: center;
+      margin-top: 24px;
+    }
+    .start-over button {
+      background: none; border: none;
+      font-family: inherit; font-size: 13px; color: var(--text-muted);
+      cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+    }
+    .start-over button:hover { color: var(--blue); }
+    .start-over .sep { color: var(--border); margin: 0 8px; }
+
+    /* ─── EMPTY STATE ─────────────────────────────────────── */
+    .empty-state { text-align: center; padding: 40px 24px; color: var(--text-muted); font-size: 15px; }
+  </style>
+</head>
+<body>
+<div id="widget">
+
+  <!-- ══ INTRO ══════════════════════════════════════════════ -->
+  <div id="screen-intro" class="screen active">
+    <div class="widget-header">
+      <span class="frei-wordmark">frei.</span>
+    </div>
+    <div class="intro-wrap">
+      <span class="intro-tag">Diagnose</span>
+      <h1>Finn riktig<br><span>startpunkt</span> for dere</h1>
+      <p>Svar på fire raske spørsmål og vi anbefaler de HubSpot-pakkene som passer best for der dere er nå.</p>
+      <div class="intro-steps">
+        <div class="intro-step"><span>1</span> Situasjon</div>
+        <div class="intro-step"><span>2</span> Organisasjon</div>
+        <div class="intro-step"><span>3</span> Utfordringer</div>
+        <div class="intro-step"><span>4</span> Anbefaling</div>
+      </div>
+      <button class="btn-primary" onclick="goTo('status')">Kom i gang →</button>
+    </div>
+  </div>
+
+  <!-- ══ STATUS ═════════════════════════════════════════════ -->
+  <div id="screen-status" class="screen">
+    <div class="widget-header">
+      <span class="frei-wordmark">frei.</span>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+        <span class="progress-label">1 / 4</span>
+      </div>
+    </div>
+    <div class="step-heading">
+      <h2>Hvor er dere med HubSpot?</h2>
+      <p>Velg alternativet som beskriver situasjonen best.</p>
+    </div>
+    <div class="options-grid">
+      <div class="option-card" data-status="ny" onclick="selectStatus(this)">
+        <span class="option-icon">🌱</span>
+        <h3>Ny bruker</h3>
+        <p>Vi vurderer eller har nettopp kjøpt HubSpot og trenger hjelp til å komme i gang</p>
+      </div>
+      <div class="option-card" data-status="ikke-verdi" onclick="selectStatus(this)">
+        <span class="option-icon">⚡</span>
+        <h3>Vil ha mer verdi</h3>
+        <p>Vi har HubSpot, men plattformen leverer ikke det vi hadde håpet</p>
+      </div>
+      <div class="option-card" data-status="vokse" onclick="selectStatus(this)">
+        <span class="option-icon">🚀</span>
+        <h3>Klar for vekst</h3>
+        <p>HubSpot er på plass og fungerer — vi vil skalere og hente ut mer</p>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-to-size" onclick="goTo('size')" disabled>Neste →</button>
+    </div>
+  </div>
+
+  <!-- ══ SIZE ═══════════════════════════════════════════════ -->
+  <div id="screen-size" class="screen">
+    <div class="widget-header">
+      <span class="frei-wordmark">frei.</span>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+        <span class="progress-label">2 / 4</span>
+      </div>
+    </div>
+    <div class="step-heading">
+      <h2>Fortell oss litt om virksomheten</h2>
+    </div>
+    <p class="size-note">Dette hjelper oss å gi en mer treffsikker anbefaling. Alle felt er valgfrie.</p>
+    <div class="size-grid">
+      <div class="size-field">
+        <label>Årlig omsetning</label>
+        <select id="sz-omsetning" onchange="onSizeChange(this)">
+          <option value="">Velg intervall</option>
+          <option value="under50">Under 50 MNOK</option>
+          <option value="50-200">50–200 MNOK</option>
+          <option value="200-500">200–500 MNOK</option>
+          <option value="over500">Over 500 MNOK</option>
+        </select>
+      </div>
+      <div class="size-field">
+        <label>Totalt antall ansatte</label>
+        <select id="sz-ansatte" onchange="onSizeChange(this)">
+          <option value="">Velg intervall</option>
+          <option value="1-10">1–10</option>
+          <option value="11-50">11–50</option>
+          <option value="51-200">51–200</option>
+          <option value="over200">Over 200</option>
+        </select>
+      </div>
+      <div class="size-field">
+        <label>Antall i salgsteamet</label>
+        <select id="sz-salg" onchange="onSizeChange(this)">
+          <option value="">Velg intervall</option>
+          <option value="0">0 (ingen)</option>
+          <option value="1-2">1–2</option>
+          <option value="3-10">3–10</option>
+          <option value="11-30">11–30</option>
+          <option value="over30">Over 30</option>
+        </select>
+      </div>
+      <div class="size-field">
+        <label>Antall i markedsteamet</label>
+        <select id="sz-marked" onchange="onSizeChange(this)">
+          <option value="">Velg intervall</option>
+          <option value="0">0 (ingen)</option>
+          <option value="1">1</option>
+          <option value="2-5">2–5</option>
+          <option value="6-15">6–15</option>
+          <option value="over15">Over 15</option>
+        </select>
+      </div>
+      <div class="size-field">
+        <label>Antall i serviceteamet</label>
+        <select id="sz-service" onchange="onSizeChange(this)">
+          <option value="">Velg intervall</option>
+          <option value="0">0 (ingen)</option>
+          <option value="1-2">1–2</option>
+          <option value="3-10">3–10</option>
+          <option value="11-30">11–30</option>
+          <option value="over30">Over 30</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="goTo('challenges')">Neste →</button>
+      <button class="btn-ghost" onclick="goTo('status')">← Tilbake</button>
+    </div>
+  </div>
+
+  <!-- ══ CHALLENGES ═════════════════════════════════════════ -->
+  <div id="screen-challenges" class="screen">
+    <div class="widget-header">
+      <span class="frei-wordmark">frei.</span>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+        <span class="progress-label">3 / 4</span>
+      </div>
+    </div>
+    <div class="step-heading">
+      <h2>Hva er de største utfordringene?</h2>
+    </div>
+    <p class="challenges-hint">Velg inntil <strong>3 områder</strong> — <span id="challenge-counter">0</span>/3 valgt</p>
+    <div class="challenges-grid" id="challenges-grid"></div>
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-to-results" onclick="goTo('results')" disabled>Se anbefaling →</button>
+      <button class="btn-ghost" onclick="goTo('size')">← Tilbake</button>
+    </div>
+  </div>
+
+  <!-- ══ RESULTS ════════════════════════════════════════════ -->
+  <div id="screen-results" class="screen">
+    <div class="widget-header">
+      <span class="frei-wordmark">frei.</span>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <span class="progress-label">4 / 4</span>
+      </div>
+    </div>
+    <div class="results-header">
+      <h2 id="results-heading">Din anbefaling</h2>
+      <p id="results-subheading">Basert på svarene dine har vi valgt ut de mest relevante pakkene.</p>
+    </div>
+    <div id="results-content"></div>
+
+    <!-- CONTACT FORM -->
+    <div class="contact-block">
+      <div id="form-wrap">
+        <h3>Be om å bli oppringt</h3>
+        <p>Fyll inn kontaktinformasjonen din, så tar en av våre rådgivere kontakt med deg.</p>
+        <div class="contact-form-grid">
+          <div class="form-field">
+            <label>Fornavn *</label>
+            <input type="text" id="f-firstname" placeholder="Ola">
+          </div>
+          <div class="form-field">
+            <label>Etternavn *</label>
+            <input type="text" id="f-lastname" placeholder="Nordmann">
+          </div>
+          <div class="form-field">
+            <label>E-post *</label>
+            <input type="email" id="f-email" placeholder="ola@selskap.no">
+          </div>
+          <div class="form-field">
+            <label>Telefon</label>
+            <input type="tel" id="f-phone" placeholder="+47 000 00 000">
+          </div>
+          <div class="form-field full">
+            <label>Selskap</label>
+            <input type="text" id="f-company" placeholder="Selskap AS">
+          </div>
+          <div class="form-field full">
+            <label>Noe du vil legge til? (valgfritt)</label>
+            <textarea id="f-message" placeholder="Beskriv gjerne utfordringen kort…"></textarea>
+          </div>
+        </div>
+        <div class="form-submit-row">
+          <button class="btn-submit" id="btn-submit" onclick="submitForm()">Send og bli oppringt →</button>
+          <p class="form-disclaimer">Vi deler aldri informasjonen din med tredjeparter.<br>En rådgiver tar kontakt innen én virkedag.</p>
+        </div>
+        <p id="form-error" style="color:#f87171;font-size:13px;margin-top:12px;display:none;"></p>
+      </div>
+      <div class="form-success" id="form-success">
+        <div class="success-icon">✅</div>
+        <h4>Vi ringer deg!</h4>
+        <p>Takk, <span id="success-name"></span>. En rådgiver fra Frei tar kontakt med deg innen én virkedag for å gå gjennom anbefalingen din.</p>
+      </div>
+    </div>
+
+    <div class="start-over">
+      <button onclick="goTo('challenges')">← Endre utfordringer</button>
+      <span class="sep">|</span>
+      <button onclick="restart()">Start på nytt</button>
+    </div>
+  </div>
+
+</div><!-- /widget -->
+
+<script>
+// ================================================================
+// CONFIG
+// ================================================================
+const CONFIG = {
+  // HubSpot Forms API — fyll inn portal-ID og skjema-ID
+  // Finn portal-ID i HubSpot under Settings > Account Setup > Account ID
+  // Opprett et skjema i HubSpot Marketing > Forms og kopier Form ID (GUID)
+  hubspot: {
+    portalId:  'DITT_PORTAL_ID',   // TODO: bytt ut
+    formId:    'DITT_FORM_ID',     // TODO: bytt ut
+  },
+  notionProxyUrl: null,
+  maxChallenges: 3,
+  contactUrl: 'https://www.frei.as/kontakt',
+};
+
+// ================================================================
+// PACKAGES
+// ================================================================
+const PACKAGES = [
+  {
+    id: 'team-for-hire',
+    name: 'Team for hire',
+    kategori: 'Løpende partnerskap',
+    prioritet: 'klar',
+    problem: 'Vi trenger både strategi og gjennomføring i HubSpot, men det blir for mye koordinering med flere leverandører og vi mister fart og eierskap.',
+    utfall: 'Én tverrfaglig HubSpot-«pod» som både gir strategisk rådgivning og operasjonell gjennomføring (utvikling, design, integrasjoner og løpende optimalisering) – samlet i én sømløs tjeneste.',
+    pris: 'Fra kr 50 000/mnd',
+    scoring: { 'kapasitet': 5, 'komme-i-gang': 2, 'salg-pipeline': 1, 'marketing-leads': 1 },
+    hsBonus: { 'ny': 3, 'ikke-verdi': 2 },
+    sizeBonus: { 'sm-team': 3, 'no-marketing': 2 }, // boosted for small teams
+  },
+  {
+    id: 'portal-gjennomgang',
+    name: 'HubSpot Portal-gjennomgang',
+    kategori: 'Diagnose',
+    prioritet: 'klar',
+    problem: 'Lav HubSpot-adopsjon, uklar avkastning på lisenskostnaden, eller mistanke om at potensialet ikke utnyttes — men ingen vet helt hvor problemet sitter.',
+    utfall: 'Konkrete funn og en prioritert handlingsplan presentert av rådgiver med dyp HubSpot-erfaring. Du vet nøyaktig hva som fungerer, hva som ikke gjør det, og hva som bør gjøres.',
+    pris: 'Fra kr 45 000',
+    scoring: { 'komme-i-gang': 2, 'salg-pipeline': 2, 'rapportering': 3, 'kapasitet': 2 },
+    hsBonus: { 'ikke-verdi': 4 },
+    sizeBonus: {},
+  },
+  {
+    id: 'hs-implementering',
+    name: 'HubSpot-implementering — én hub',
+    kategori: 'Implementering',
+    prioritet: 'klar',
+    problem: 'Virksomheten har kjøpt HubSpot, men mangler tid, intern kompetanse eller kapasitet til å komme skikkelig i gang. Risikoen er at lisensen løper uten at verktøyet tas i bruk.',
+    utfall: 'En fullt konfigurert hub (Marketing, Sales eller Service) tilpasset virksomhetens faktiske prosesser — klar til bruk fra dag én, med opplæring inkludert.',
+    pris: 'Fra kr 165 000',
+    scoring: { 'komme-i-gang': 5, 'salg-pipeline': 1, 'marketing-leads': 1 },
+    hsBonus: { 'ny': 6 },
+    sizeBonus: {},
+  },
+  {
+    id: 'clean',
+    name: 'Clean — datavask ved migrasjon',
+    kategori: 'Oppsett',
+    prioritet: 'klar',
+    problem: 'Historiske data fra gammelt CRM er forurenset av duplikater, feilformat og utdatert informasjon. Ingen ønsker å ta med «gammel moro» inn i HubSpot.',
+    utfall: 'Vasket, validert og strukturert kontakt- og selskapsdata importert i HubSpot. Dere starter med et rent datasett og god historikk — ikke støy fra tidligere systemer.',
+    pris: 'Fra kr 45 000',
+    scoring: { 'komme-i-gang': 3, 'datakvalitet': 4 },
+    hsBonus: { 'ny': 3 },
+    sizeBonus: {},
+  },
+  {
+    id: 'matchmaker',
+    name: 'Matchmaker',
+    kategori: 'Oppsett',
+    prioritet: 'klar',
+    problem: 'CRM-databasen inneholder tusenvis av selskaper uten org.nr. eller med feil kobling til juridisk enhet. Det undergraver all rapportering og all automatisering.',
+    utfall: 'Alle selskapskorter i HubSpot koblet til riktig juridisk enhet med org.nr. — med konfidensnivåer og full dokumentasjon av treffrate.',
+    pris: 'Fra kr 45 000',
+    scoring: { 'datakvalitet': 5, 'integrasjoner': 2 },
+    hsBonus: {},
+    sizeBonus: { 'large': 2 },
+  },
+  {
+    id: 'connect-brreg',
+    name: 'Connect :BRREG',
+    kategori: 'SaaS · abonnement',
+    prioritet: 'klar',
+    problem: 'Utdatert og feil selskapsinformasjon i HubSpot gir feil beslutningsgrunnlag og bortkastet selgertid. Styreendringer og konkurser fanges ikke opp.',
+    utfall: 'Automatisk, løpende synkronisering av selskapsdata fra Brønnøysundregisteret — med varsler ved endringer i styre, adresse og juridisk status.',
+    pris: 'kr 990/mnd',
+    scoring: { 'datakvalitet': 4, 'integrasjoner': 2, 'salg-pipeline': 1 },
+    hsBonus: {},
+    sizeBonus: {},
+  },
+  {
+    id: 'connect-plattformen',
+    name: 'Connect-plattformen',
+    kategori: 'SaaS · abonnement',
+    prioritet: 'klar',
+    problem: 'Systemer som ikke snakker sammen skaper manuelle rutiner, dobbeltarbeid og feil. IT-avdelingen bruker tid på vedlikehold fremfor utvikling.',
+    utfall: 'Et driftet og overvåket integrasjonslag mellom HubSpot og øvrige systemer — hostet i Europa. Én plass å forvalte alt.',
+    pris: 'Fra kr 2 490/mnd',
+    scoring: { 'integrasjoner': 5 },
+    hsBonus: {},
+    sizeBonus: { 'large': 2 },
+  },
+  {
+    id: 'pipeline-oppsett',
+    name: 'Pipeline & forecast-oppsett',
+    kategori: 'Oppsett',
+    prioritet: 'klar',
+    problem: 'Uklare pipeline-steg, manglende salgsprognoser og rapporter selgerne ikke stoler på. Salgssjefen aner ikke hva som faktisk er i pipeline.',
+    utfall: 'Et konfigurert pipeline-oppsett med veldefinerte salgssteg, sannsynligheter og dashboard tilpasset den faktiske salgsprosessen.',
+    pris: 'Fra kr 65 000',
+    scoring: { 'salg-pipeline': 5, 'rapportering': 2 },
+    hsBonus: {},
+    sizeBonus: {},
+  },
+  {
+    id: 'buying-signals',
+    name: 'Buying signals-oppsett',
+    kategori: 'Oppsett',
+    prioritet: 'klar',
+    problem: 'Selgere vet ikke hvilke leads som er varme akkurat nå — og bruker tid på feil prospekter til feil tidspunkt.',
+    utfall: 'Et konfigurert system for atferdsbasert lead scoring og automatiske varsler til selger ved relevante kjøpssignaler.',
+    pris: 'Fra kr 65 000',
+    scoring: { 'salg-pipeline': 3, 'marketing-leads': 4 },
+    hsBonus: {},
+    sizeBonus: {},
+  },
+  {
+    id: 'marketing-automation',
+    name: 'Marketing automation-oppsett',
+    kategori: 'Oppsett',
+    prioritet: 'klar',
+    problem: 'Markedsavdelingen bruker for mye tid på manuelle oppgaver og mister leads som ikke følges opp raskt nok.',
+    utfall: 'Automatiserte nurturing-flyter, lead scoring og en tettere kobling mellom markedsføring og salg.',
+    pris: 'Fra kr 65 000',
+    scoring: { 'marketing-leads': 5, 'salg-pipeline': 1 },
+    hsBonus: {},
+    sizeBonus: { 'no-marketing': 2 },
+  },
+  {
+    id: 'rapportpakke',
+    name: 'Rapportpakke',
+    kategori: 'Oppsett',
+    prioritet: 'klar',
+    problem: 'Ledelsen mangler pålitelig innsikt i pipeline, markedsaktivitet og kundeservice — og bruker tid på å sy sammen tall fra ulike steder manuelt.',
+    utfall: 'Et sett av tilpassede rapporter og dashboards i HubSpot som gir ledelsesinnsikt uten manuell rapportering.',
+    pris: 'Fra kr 65 000',
+    scoring: { 'rapportering': 5 },
+    hsBonus: {},
+    sizeBonus: {},
+  },
+  {
+    id: 'connect-find',
+    name: 'Connect :Find',
+    kategori: 'SaaS · abonnement',
+    prioritet: 'klar',
+    problem: 'Selgere bruker uforholdsmessig mye tid på manuell prospektering og kvalifisering utenfor eksisterende CRM-database.',
+    utfall: 'Automatisert identifisering av prospekter basert på BRREG og andre datakilder — direkte tilgjengelig i HubSpot.',
+    pris: 'Ta kontakt for prisestimat',
+    scoring: { 'marketing-leads': 3, 'salg-pipeline': 2 },
+    hsBonus: {},
+    sizeBonus: {},
+  },
+  {
+    id: 'nettside-hubspot',
+    name: 'Nettside i HubSpot CMS',
+    kategori: 'Implementering',
+    prioritet: 'klar',
+    problem: 'Nettsiden er ikke koblet til CRM og gir ikke innsikt i hvem som besøker, hva de gjør eller hvordan de konverterer.',
+    utfall: 'En HubSpot-nettside fullt integrert med CRM, sporingsoppsett og konverteringsoptimalisering. Hvert besøk kobles til riktig kontakt i HubSpot.',
+    pris: 'Fra kr 165 000',
+    scoring: { 'nettside': 5, 'marketing-leads': 2 },
+    hsBonus: {},
+    sizeBonus: {},
+  },
+  {
+    id: 'backup',
+    name: 'Backup',
+    kategori: 'SaaS · abonnement',
+    prioritet: 'klar',
+    problem: 'Manglende kontroll over egne CRM-data og usikkerhet rundt langsiktig tilgang til amerikanske skyplattformer.',
+    utfall: 'Løpende backup av alle HubSpot CRM-objekter til europeisk server, med tilhørende CRM-viewer for tilgang uavhengig av HubSpot.',
+    pris: 'Fra kr 490/mnd',
+    scoring: { 'integrasjoner': 2, 'kapasitet': 1 },
+    hsBonus: {},
+    sizeBonus: {},
+  },
+];
+
+const CHALLENGES = [
+  { id: 'salg-pipeline',  icon: '📊', title: 'Salg & pipeline',           desc: 'Uklare pipeline-steg og manglende forutsigbarhet i inntektene' },
+  { id: 'marketing-leads',icon: '🎯', title: 'Markedsføring & leads',      desc: 'For få leads eller for dårlig oppfølging av dem som finnes' },
+  { id: 'rapportering',   icon: '📈', title: 'Rapportering & innsikt',     desc: 'Ledelsen mangler pålitelig innsikt og bruker tid på manuell rapportering' },
+  { id: 'integrasjoner',  icon: '🔗', title: 'Systemer & integrasjoner',   desc: 'Systemer som ikke snakker sammen og manuelle rutiner' },
+  { id: 'datakvalitet',   icon: '🗂️', title: 'Datakvalitet',               desc: 'CRM-data er utdaterte, forurenset av duplikater eller koblet feil' },
+  { id: 'nettside',       icon: '🌐', title: 'Nettside & konvertering',    desc: 'Nettsiden er ikke koblet til CRM og genererer ikke nok leads' },
+  { id: 'kapasitet',      icon: '🤝', title: 'Kapasitet & løpende vekst',  desc: 'Mangler intern kapasitet til å optimalisere HubSpot over tid' },
+  { id: 'komme-i-gang',   icon: '🚀', title: 'Komme i gang',               desc: 'Har kjøpt HubSpot men sliter med å ta det skikkelig i bruk' },
+];
+
+// ================================================================
+// STATE
+// ================================================================
+const state = {
+  status: null,
+  size: { omsetning: '', ansatte: '', salg: '', marked: '', service: '' },
+  challenges: [],
+  packages: PACKAGES,
+};
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screenId).classList.add('active');
+  if (screenId === 'challenges') renderChallenges();
+  if (screenId === 'results')    renderResults();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  notifyHeight();
+}
+
+function restart() {
+  state.status = null;
+  state.size = { omsetning: '', ansatte: '', salg: '', marked: '', service: '' };
+  state.challenges = [];
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('#screen-size select').forEach(s => { s.value = ''; s.classList.remove('filled'); });
+  document.getElementById('btn-to-size').disabled = true;
+  // Reset form
+  ['f-firstname','f-lastname','f-email','f-phone','f-company','f-message'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('error'); }
+  });
+  document.getElementById('form-wrap').style.display = '';
+  document.getElementById('form-success').style.display = 'none';
+  goTo('intro');
+}
+
+// ================================================================
+// STEP 1 — STATUS
+// ================================================================
+function selectStatus(el) {
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.status = el.dataset.status;
+  document.getElementById('btn-to-size').disabled = false;
+}
+
+// ================================================================
+// STEP 2 — SIZE
+// ================================================================
+function onSizeChange(el) {
+  el.classList.toggle('filled', el.value !== '');
+  const id = el.id.replace('sz-', '');
+  state.size[id === 'omsetning' ? 'omsetning'
+           : id === 'ansatte'   ? 'ansatte'
+           : id === 'salg'      ? 'salg'
+           : id === 'marked'    ? 'marked'
+           : 'service'] = el.value;
+}
+
+// ================================================================
+// STEP 3 — CHALLENGES
+// ================================================================
+function renderChallenges() {
+  state.challenges = [];
+  const grid = document.getElementById('challenges-grid');
+  grid.innerHTML = CHALLENGES.map(ch => `
+    <div class="challenge-card" data-id="${ch.id}" onclick="toggleChallenge(this)">
+      <div class="ch-check"></div>
+      <span class="ch-icon">${ch.icon}</span>
+      <h3>${ch.title}</h3>
+      <p>${ch.desc}</p>
+    </div>
+  `).join('');
+  if (state.status === 'ny') {
+    const card = grid.querySelector('[data-id="komme-i-gang"]');
+    if (card) { card.classList.add('selected'); state.challenges.push('komme-i-gang'); }
+  }
+  updateChallengesUI();
+}
+
+function toggleChallenge(el) {
+  const id = el.dataset.id;
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+    state.challenges = state.challenges.filter(c => c !== id);
+  } else {
+    if (state.challenges.length >= CONFIG.maxChallenges) return;
+    el.classList.add('selected');
+    state.challenges.push(id);
+  }
+  updateChallengesUI();
+}
+
+function updateChallengesUI() {
+  const count = state.challenges.length;
+  document.getElementById('challenge-counter').textContent = count;
+  document.getElementById('btn-to-results').disabled = count === 0;
+  document.querySelectorAll('.challenge-card').forEach(card => {
+    card.classList.toggle('disabled', !card.classList.contains('selected') && count >= CONFIG.maxChallenges);
+  });
+}
+
+// ================================================================
+// STEP 4 — RESULTS + SCORING
+// ================================================================
+function getSizeSignals() {
+  const s = state.size;
+  return {
+    large:        ['51-200','over200'].includes(s.ansatte),
+    smTeam:       ['1-10','11-50'].includes(s.ansatte),
+    noMarketing:  ['0', '1'].includes(s.marked),
+    bigSales:     ['11-30','over30'].includes(s.salg),
+  };
+}
+
+function scorePackages() {
+  const sig = getSizeSignals();
+  return state.packages
+    .filter(pkg => pkg.prioritet !== 'ide')
+    .map(pkg => {
+      let score = 0;
+      state.challenges.forEach(ch => { score += (pkg.scoring[ch] || 0); });
+      if (state.status && pkg.hsBonus)    score += (pkg.hsBonus[state.status] || 0);
+      if (pkg.sizeBonus) {
+        if (sig.large        && pkg.sizeBonus.large)       score += pkg.sizeBonus.large;
+        if (sig.smTeam       && pkg.sizeBonus['sm-team'])  score += pkg.sizeBonus['sm-team'];
+        if (sig.noMarketing  && pkg.sizeBonus['no-marketing']) score += pkg.sizeBonus['no-marketing'];
+      }
+      return { ...pkg, score };
+    })
+    .filter(pkg => pkg.score > 0)
+    .sort((a, b) => b.score - a.score);
+}
+
+function renderResults() {
+  const scored = scorePackages();
+  const primary   = scored.slice(0, 4);
+  const secondary = scored.slice(4, 7);
+
+  const headings = {
+    ny:           'Slik kommer dere best i gang',
+    'ikke-verdi': 'Slik henter dere ut mer av HubSpot',
+    vokse:        'Slik skalerer dere videre',
+  };
+  document.getElementById('results-heading').textContent = headings[state.status] || 'Din anbefaling';
+
+  let html = '';
+  if (primary.length === 0) {
+    html = `<div class="empty-state">Vi fant ingen pakker som matchet kombinasjonen din. Ta kontakt, så hjelper vi deg å finne riktig løsning.</div>`;
+  } else {
+    html += `<div class="results-section-title">Anbefalt for dere</div><div class="pkg-grid">`;
+    html += primary.map(renderPkgCard).join('');
+    html += '</div>';
+    if (secondary.length > 0) {
+      html += `<div class="results-section-title">Kan også være aktuelt</div><div class="pkg-grid">`;
+      html += secondary.map(renderPkgCard).join('');
+      html += '</div>';
+    }
+  }
+  document.getElementById('results-content').innerHTML = html;
+  setTimeout(notifyHeight, 150);
+}
+
+function renderPkgCard(pkg) {
+  const badgeClass = {
+    'Diagnose':           'badge-diagnose',
+    'Oppsett':            'badge-oppsett',
+    'Implementering':     'badge-implementering',
+    'SaaS · abonnement':  'badge-saas',
+    'Løpende partnerskap':'badge-partnerskap',
+    'Kurs / tjeneste':    'badge-kurs',
+  }[pkg.kategori] || 'badge-oppsett';
+
+  return `
+    <div class="pkg-card">
+      <div class="pkg-card-top">
+        <div class="pkg-name">${pkg.name}</div>
+        <div class="pkg-badges">
+          <span class="badge ${badgeClass}">${pkg.kategori}</span>
+        </div>
+      </div>
+      <p class="pkg-problem">"${pkg.problem}"</p>
+      <div class="pkg-utfall-wrap">
+        <div class="pkg-utfall-bar"></div>
+        <div class="pkg-utfall">${pkg.utfall}</div>
+      </div>
+      <div class="pkg-footer">
+        <span class="pkg-pris">${pkg.pris}</span>
+      </div>
+    </div>
+  `;
+}
+
+// ================================================================
+// CONTACT FORM — HubSpot Forms API
+// ================================================================
+function validateForm() {
+  let valid = true;
+  const required = ['f-firstname', 'f-lastname', 'f-email'];
+  required.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) { el.classList.add('error'); valid = false; }
+    else el.classList.remove('error');
+  });
+  const email = document.getElementById('f-email');
+  if (email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+    email.classList.add('error'); valid = false;
+  }
+  return valid;
+}
+
+function buildRecommendationSummary() {
+  const scored = scorePackages().slice(0, 4);
+  const lines = [
+    `HubSpot-status: ${({'ny':'Ny bruker','ikke-verdi':'Vil ha mer verdi','vokse':'Klar for vekst'})[state.status] || '–'}`,
+    `Utfordringer: ${state.challenges.join(', ')}`,
+    `Omsetning: ${state.size.omsetning || '–'} | Ansatte: ${state.size.ansatte || '–'}`,
+    `Salg: ${state.size.salg || '–'} | Marked: ${state.size.marked || '–'} | Service: ${state.size.service || '–'}`,
+    '',
+    'Anbefalte pakker:',
+    ...scored.map(p => `- ${p.name} (${p.pris})`),
+  ];
+  return lines.join('\n');
+}
+
+async function submitForm() {
+  const errEl = document.getElementById('form-error');
+  errEl.style.display = 'none';
+
+  if (!validateForm()) {
+    errEl.textContent = 'Vennligst fyll ut alle obligatoriske felt.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.textContent = 'Sender…';
+
+  const fields = [
+    { name: 'firstname',    value: document.getElementById('f-firstname').value.trim() },
+    { name: 'lastname',     value: document.getElementById('f-lastname').value.trim() },
+    { name: 'email',        value: document.getElementById('f-email').value.trim() },
+    { name: 'phone',        value: document.getElementById('f-phone').value.trim() },
+    { name: 'company',      value: document.getElementById('f-company').value.trim() },
+    { name: 'message',      value: document.getElementById('f-message').value.trim() },
+    // Legg til custom felt for pakkeanbefaling — opprett feltet i HubSpot-skjemaet
+    { name: 'frei_anbefaling', value: buildRecommendationSummary() },
+  ].filter(f => f.value);
+
+  // Sjekk om portal/form ID er konfigurert
+  if (CONFIG.hubspot.portalId === 'DITT_PORTAL_ID') {
+    // Demo-modus: vis suksess uten å sende
+    console.log('[frei-widget] HubSpot ikke konfigurert — demo-modus. Feltdata:', fields);
+    showSuccess(document.getElementById('f-firstname').value.trim());
+    return;
+  }
+
+  try {
+    const res = await fetch(
+      `https://api.hsforms.com/submissions/v3/integration/submit/${CONFIG.hubspot.portalId}/${CONFIG.hubspot.formId}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fields,
+          context: { pageUri: window.location.href, pageName: 'Frei Diagnose Widget' },
+        }),
+      }
+    );
+    if (!res.ok) throw new Error('HubSpot returnerte ' + res.status);
+    showSuccess(document.getElementById('f-firstname').value.trim());
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = 'Send og bli oppringt →';
+    errEl.textContent = 'Noe gikk galt. Prøv igjen, eller ta kontakt direkte på frei.as/kontakt.';
+    errEl.style.display = 'block';
+    console.error('[frei-widget] HubSpot submit error:', e);
+  }
+}
+
+function showSuccess(name) {
+  document.getElementById('form-wrap').style.display = 'none';
+  document.getElementById('success-name').textContent = name;
+  document.getElementById('form-success').style.display = 'block';
+  setTimeout(notifyHeight, 100);
+}
+
+// ================================================================
+// IFRAME HEIGHT
+// ================================================================
+function notifyHeight() {
+  const h = document.getElementById('widget').scrollHeight + 32;
+  window.parent.postMessage({ type: 'frei-widget-height', height: h }, '*');
+}
+window.addEventListener('resize', () => setTimeout(notifyHeight, 100));
+
+// ================================================================
+// OPTIONAL: LIVE NOTION DATA
+// ================================================================
+async function loadLivePackages() {
+  if (!CONFIG.notionProxyUrl) return;
+  try {
+    const res = await fetch(CONFIG.notionProxyUrl);
+    if (!res.ok) throw new Error(res.status);
+    const live = await res.json();
+    if (!Array.isArray(live) || live.length === 0) return;
+    state.packages = live.map(liveItem => {
+      const local = PACKAGES.find(p => p.id === liveItem.id);
+      return local ? { ...local, ...liveItem } : null;
+    }).filter(Boolean);
+  } catch (e) {
+    console.warn('[frei-widget] Proxy unavailable, using static data.', e.message);
+  }
+}
+
+loadLivePackages();
+</script>
+</body>
+</html>
