@@ -843,7 +843,7 @@ const PACKAGES = [
     prioritet: 'klar',
     problem: 'Manglende kontroll over egne CRM-data og usikkerhet rundt langsiktig tilgang til amerikanske skyplattformer.',
     utfall: 'Løpende backup av alle HubSpot CRM-objekter til europeisk server, med tilhørende CRM-viewer for tilgang uavhengig av HubSpot.',
-    pris: 'Fra kr 490/mnd',
+    pris: 'Fra kr 1 990/mnd',
     scoring: { 'integrasjoner': 2, 'kapasitet': 1 },
     hsBonus: {},
     sizeBonus: {},
@@ -1062,16 +1062,30 @@ function renderPkgCard(pkg) {
 // ================================================================
 function validateForm() {
   let valid = true;
-  const required = ['f-firstname', 'f-lastname', 'f-email'];
-  required.forEach(id => {
+
+  // Obligatoriske felt
+  ['f-firstname', 'f-lastname', 'f-email'].forEach(id => {
     const el = document.getElementById(id);
     if (!el.value.trim()) { el.classList.add('error'); valid = false; }
     else el.classList.remove('error');
   });
+
+  // E-postformat
   const email = document.getElementById('f-email');
-  if (email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+  if (email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) {
     email.classList.add('error'); valid = false;
   }
+
+  // Telefon — valgfritt, men valideres hvis fylt ut
+  // Aksepterer norske numre: 8 siffer, evt. med +47 / 0047 foran og mellomrom/bindestrek
+  const phone = document.getElementById('f-phone');
+  const phoneVal = phone.value.trim().replace(/[\s\-]/g, '');
+  if (phoneVal && !/^(\+47|0047)?[2-9]\d{7}$/.test(phoneVal)) {
+    phone.classList.add('error'); valid = false;
+  } else {
+    phone.classList.remove('error');
+  }
+
   return valid;
 }
 
@@ -1094,7 +1108,7 @@ async function submitForm() {
   errEl.style.display = 'none';
 
   if (!validateForm()) {
-    errEl.textContent = 'Vennligst fyll ut alle obligatoriske felt.';
+    errEl.textContent = 'Sjekk at navn og e-post er fylt ut, og at telefonnummer er gyldig (8 siffer).';
     errEl.style.display = 'block';
     return;
   }
